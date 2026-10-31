@@ -2,6 +2,8 @@
 ;; 0. emacs 30+
 ;; 1. [optional] lxgw wenkai font and cascadia mono italic font
 ;; 2. [optional] ripgrep
+;; 3. universal-ctags for etags-regen-mode
+;; 4. lsp server programs: clangd, pyright-langserver, rust-analyzer, gopls
 
 
 ;;;; use-package
@@ -63,6 +65,7 @@
 (setenv "LANG" "en_US.UTF-8")
 
 (column-number-mode)
+;; (global-display-line-numbers-mode t)
 (global-so-long-mode)
 (global-auto-revert-mode)
 (electric-pair-mode)
@@ -76,19 +79,29 @@
 (global-set-key (kbd "C-j") nil)
 (global-set-key (kbd "C-x k") 'kill-current-buffer)
 
+;;;; The desktop-save-mode works well, except that it conflicts with etags-regen-mode sometimes.
+;; (require 'desktop)
+;; (setq desktop-restore-eager 2
+;;       desktop-dirname             user-emacs-directory
+;;       desktop-base-file-name      "emacs.desktop"
+;;       desktop-base-lock-name      "lock"
+;;       desktop-path                (list desktop-dirname)
+;;       desktop-save                t
+;;       desktop-files-not-to-save   "^$" ;reload tramp paths
+;;       desktop-load-locked-desktop nil
+;;       desktop-auto-save-timeout   30)
+;; (unless noninteractive
+;;   (desktop-save-mode 1))
 
-(require 'desktop)
-(setq desktop-restore-eager 2
-	  desktop-dirname             user-emacs-directory
-	  desktop-base-file-name      "emacs.desktop"
-	  desktop-base-lock-name      "lock"
-	  desktop-path                (list desktop-dirname)
-	  desktop-save                t
-	  desktop-files-not-to-save   "^$" ;reload tramp paths
-	  desktop-load-locked-desktop nil
-	  desktop-auto-save-timeout   30)
-(unless noninteractive
-  (desktop-save-mode 1))
+;;;; Try easysession instead.
+(use-package easysession
+  :demand t ;; ensures the package is loaded immediately upon startup
+  :config
+  (setq easysession-save-interval (* 10 60))
+  (setq easysession-switch-to-save-session t)
+  (setq easysession-switch-to-exclude-current nil)
+  (setq easysession-setup-load-session t)
+  (easysession-setup))
 
 (use-package emacs
   :ensure nil
@@ -99,11 +112,24 @@
   (set-fontset-font t 'symbol (font-spec :family "LXGW WenKai Mono"))
   )
 
+;; SETUP: To install the fonts, exec nerd-icons-install-fonts
+;; In case github is not accessible, you can download the default
+;; font file SymbolsNerdFont-Regular.ttf and save it in ~/.local/share/fonts
+;; and execute: fc-cache -fv ~/.local/share/fonts
+(use-package nerd-icons
+  :custom
+  ;; The Nerd Font you want to use in GUI
+  ;; "Symbols Nerd Font Mono" is the default and is recommended
+  ;; but you can use any other Nerd Font if you want
+  (nerd-icons-font-family "Symbols Nerd Font Mono")
+  )
+
 (use-package doom-modeline
   :init
   (doom-modeline-mode 1)
   :config
   (setq doom-modeline-project-detection 'projec)
+  (setq doom-modeline-buffer-file-name-style 'relative-from-project)
   (set-face-attribute 'mode-line nil
                       :family "Cascadia Mono"
                       :slant 'italic)
@@ -113,7 +139,10 @@
   )
 
 (use-package which-key
-  :ensure nil)
+  :ensure t
+  :config
+  (setq which-key-idle-delay 0.8)
+  (which-key-mode 1))
 
 (use-package exec-path-from-shell
   :if (memq window-system '(mac ns))
@@ -188,7 +217,7 @@
    :initial (let ((sym (thing-at-point 'symbol))) (if sym (format "%s" sym) "")))
 
   :bind (
-         ("C-x p g" . consult-ripgrep)
+         ("C-x p g" . consult-ripgrep) ;; follow project keybindings
          ("C-s" . consult-line)
          )
   )
@@ -220,15 +249,13 @@
   (global-set-key [remap kill-ring-save] #'easy-kill)
   (global-set-key [remap mark-sexp] #'easy-mark))
 
-
 (use-package magit
-  ;; :defer 4
-  ;; :commands (magit-status magit-blame magit-status-fullscreen magit-dispatch magit-checkout)
   :custom
   ;; display magit-status and diff buffer fullscreen
   (magit-display-buffer-function #'magit-display-buffer-fullcolumn-most-v1)
-  ;; :bind
-  ;; (("C-x g" . nil)) ;; adhere to projectile keybindins ;; use "C-x p v"
+  :bind
+  (:map project-prefix-map
+        ("v" . magit-status))
   )
 
 (use-package yasnippet
@@ -254,6 +281,7 @@
   :init
   (apheleia-global-mode t)
   :config
+  ;; If no .clang-format is found, do nothing.
   (setf (alist-get 'clang-format apheleia-formatters)
         '("clang-format" "-style=file" "-fallback-style=none" "-assume-filename" (or (buffer-file-name) "main.cpp")))
   (setf (alist-get 'prettier apheleia-formatters)
@@ -299,4 +327,52 @@
   (setq etags-regen-program "ctags -e")
   (setq etags-regen-ignores '("build/**" "dist/**" "*.min.js")))
 
+(use-package flymake
+  :ensure nil
+  :init
+  (setq flymake-no-changes-timeout 1.5)
+  (setq flymake-start-syntax-check-on-newline nil)
+  (setq flymake-max-errors 30)
+  (setq flymake-max-warnings 30)
+  (setq flymake-fringe-indicator-position nil)
+  (setq flymake-warning-face 'warning)
+  (setq flymake-error-face 'error)
+  )
+
+(use-package eglot
+  :init
+  (setq eglot-stay-out-of '(flymake)) ;; IMPORTANT without this, the cursor moves very laggy.
+  (setq eglot-autoshutdown t)
+  (setq eglot-server-programs
+        '((c-mode . ("clangd" "--inlay-hints=0" "--header-insertion=never"))
+          (c-ts-mode . ("clangd" "--inlay-hints=0" "--header-insertion=never"))
+          (c++-mode . ("clangd" "--inlay-hints=0" "--header-insertion=never"))
+          (c++-ts-mode . ("clangd" "--inlay-hints=0" "--header-insertion=never"))
+          (python-mode . ("pyright-langserver" "--stdio"))
+          (python-ts-mode . ("pyright-langserver" "--stdio"))
+          (rust-mode . ("rust-analyzer"))
+          (rust-ts-mode . ("rust-analyzer"))
+          (go-mode . ("gopls"))
+          (go-ts-mode . ("gopls"))
+          )
+        )
+  :config
+  (setq eglot-events-buffer-config '(:size 0)
+        eglot-report-progress nil
+        eglot-inlay-hints nil
+        eglot-document-highlight nil
+        eglot-eldoc-enable nil
+        eglot-sync-connect nil)
+
+  (defun my/eglot-toggle ()
+    "Toggle Eglot on/off for current buffer."
+    (interactive)
+    (if (eglot-managed-p)
+        (progn
+          (call-interactively #'eglot-shutdown)
+          (revert-buffer t t))
+      (eglot-ensure)))
+  :bind
+  (:map project-prefix-map
+        ("l" . my/eglot-toggle)))
 
