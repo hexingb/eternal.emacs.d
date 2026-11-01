@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: gnuplot-src
+# key: gnuplot
+# --
+#+begin_src gnuplot :results file graphics :file `(aego-org-suggest-diagram-file "gnuplot")`
+$0
+#+end_src

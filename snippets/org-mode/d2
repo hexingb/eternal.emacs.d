@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: d2-src
+# key: d2
+# --
+#+begin_src d2 :results file graphics :file `(aego-org-suggest-diagram-file "d2")`
+$0
+#+end_src

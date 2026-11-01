@@ -1,0 +1,10 @@
+# -*- mode: snippet -*-
+# name: org
+# key: org
+# --
+#+setupfile: ~/.emacs.d/org/setup.org
+#+date: <`(format-time-string "%Y-%m-%d")`>
+#+title: Coding & Logging
+#+subtitle: $1
+
+$0

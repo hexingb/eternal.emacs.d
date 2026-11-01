@@ -1,0 +1,15 @@
+#+options: ':t *:t -:t ::t <:t H:3 \n:nil ^:{} arch:headline author:t
+#+options: broken-links:nil c:nil creator:nil d:(not "LOGBOOK") date:t e:t
+#+options: email:nil expand-links:t f:t inline:t num:nil p:nil pri:nil prop:nil
+#+options: stat:t tags:t tasks:t tex:t timestamp:t title:t toc:2 todo:t |:t
+#+author: Bao Hexing
+#+email: HexingB@qq.com
+#+language: zh-CN
+#+select_tags: export
+#+exclude_tags: noexport
+#+creator: Emacs and Org mode
+#+cite_export:
+#+html_head: <link rel='icon' type='image/x-icon' href='/static/images/favicon.ico'/>
+#+html_head: <meta name='viewport' content='width=device-width, initial-scale=1'>
+#+html_head: <link rel='stylesheet' href='/static/aquarius/style.css' type='text/css'/>
+#+html_head: <script src='/static/aquarius/main.js'></script>

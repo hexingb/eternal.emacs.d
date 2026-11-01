@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: plantuml-src
+# key: plantuml
+# --
+#+begin_src plantuml :results file graphics :file `(aego-org-suggest-diagram-file "plantuml")`
+$0
+#+end_src

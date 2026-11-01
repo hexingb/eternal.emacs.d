@@ -1,0 +1,12 @@
+# -*- mode: snippet -*-
+# name: python-matplotlib-src
+# key: mpl
+# --
+#+begin_src python :results file graphics :file ${1:`(aego-org-suggest-diagram-file "python")`}
+import matplotlib.pyplot as plt
+
+$0
+
+plt.savefig("$1")
+plt.close()
+#+end_src

@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: mermaid-src
+# key: mermaid
+# --
+#+begin_src mermaid :results file graphics :file `(aego-org-suggest-diagram-file "mermaid")`
+$0
+#+end_src

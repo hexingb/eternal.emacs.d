@@ -1,0 +1,27 @@
+# -*- mode: snippet -*-
+# name: pypj
+# key: pypj
+# --
+[build-system]
+requires = ["setuptools>=61.2"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "$1"
+description = "$2"
+readme = {file = 'README.md', content-type='text/markdown'}
+authors = [
+    {name = 'Bao Hexing', email = 'HexingB@qq.com'}
+]
+license = {file = "LICENSE.md"}
+requires-python = ">=3.8"
+
+dependencies = [
+    $3
+]
+
+keywords = [$4]
+
+[project.scripts]
+$5 = "$6"
+
