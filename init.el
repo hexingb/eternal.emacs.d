@@ -1,11 +1,10 @@
 ;; dependencies
 ;; 0. emacs 30+
-;; 1. [optional] lxgw wenkai font and cascadia mono italic font
+;; 1. [optional] font: Noto Sans Mono CJK SC, Symbols Nerd Font Mono, Liberation Sans Narrow 
 ;; 2. [optional] ripgrep
 ;; 3. universal-ctags for etags-regen-mode
 ;; 4. lsp server programs: clangd, pyright-langserver, rust-analyzer, gopls
 ;; 5. [optional] libtool for compiling libvterm
-
 
 ;;;;;;;;;;;;;;;;
 ;;;; use-package
@@ -146,15 +145,17 @@
 ;;;; appearance
 ;;;;;;;;;;;;;;;;
 
-(defconst my-main-font "Noto Sans Mono SC CJK")
+(defconst my-main-font "Noto Sans Mono CJK SC") ;; or "LXGW WenKai Mono"
+(defconst my-symbol-font "Symbols Nerd Font Mono")
+(defconst my-modeline-font "Liberation Sans Narrow")
 
 (use-package emacs
   :ensure nil
   :if (display-graphic-p)
   :config
-  (set-frame-font (font-spec :family "LXGW WenKai Mono" :size 20) nil t)
-  (set-fontset-font t 'han (font-spec :family "LXGW WenKai Mono"))
-  (set-fontset-font t 'symbol (font-spec :family "LXGW WenKai Mono"))
+  (set-frame-font (font-spec :family my-main-font :size 20) nil t)
+  (set-fontset-font t 'han (font-spec :family my-main-font))
+  (set-fontset-font t 'symbol (font-spec :family my-symbol-font))
   )
 
 ;; SETUP: To install the fonts, exec nerd-icons-install-fonts
@@ -163,10 +164,7 @@
 ;; and execute: fc-cache -fv ~/.local/share/fonts
 (use-package nerd-icons
   :custom
-  ;; The Nerd Font you want to use in GUI
-  ;; "Symbols Nerd Font Mono" is the default and is recommended
-  ;; but you can use any other Nerd Font if you want
-  (nerd-icons-font-family "Symbols Nerd Font Mono")
+  (nerd-icons-font-family my-symbol-font)
   )
 
 (use-package doom-modeline
@@ -176,10 +174,10 @@
   (setq doom-modeline-project-detection 'projec)
   (setq doom-modeline-buffer-file-name-style 'relative-from-project)
   (set-face-attribute 'mode-line nil
-                      :family "Cascadia Mono"
+                      :family my-modeline-font
                       :slant 'italic)
   (set-face-attribute 'mode-line-inactive nil
-                      :family "Cascadia Mono"
+                      :family my-modeline-font
                       :slant 'italic)
   ;; (set-fringe-mode '(0 . 0))
   )
