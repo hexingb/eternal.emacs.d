@@ -1,6 +1,6 @@
 ;; dependencies
 ;; 0. emacs 30+
-;; 1. [optional] font: Noto Sans Mono CJK SC, Symbols Nerd Font Mono, Liberation Sans Narrow 
+;; 1. [optional] font: LXGW WenKai Mono, Symbols Nerd Font Mono, Liberation Sans Narrow 
 ;; 2. [optional] ripgrep
 ;; 3. universal-ctags for etags-regen-mode
 ;; 4. lsp server programs: clangd, pyright-langserver, rust-analyzer, gopls
@@ -146,7 +146,7 @@
 ;;;; appearance
 ;;;;;;;;;;;;;;;;
 
-(defconst my-main-font "Noto Sans Mono CJK SC") ;; or "LXGW WenKai Mono"
+(defconst my-main-font "LXGW WenKai Mono")
 (defconst my-symbol-font "Symbols Nerd Font Mono")
 (defconst my-modeline-font "Liberation Sans Narrow")
 
@@ -154,7 +154,7 @@
   :ensure nil
   :if (display-graphic-p)
   :config
-  (set-frame-font (font-spec :family my-main-font :size 20) nil t)
+  (set-frame-font (font-spec :family my-main-font :size 26) nil t)
   (set-fontset-font t 'han (font-spec :family my-main-font))
   (set-fontset-font t 'symbol (font-spec :family my-symbol-font))
   )
