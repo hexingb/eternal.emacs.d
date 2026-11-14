@@ -83,6 +83,7 @@
 (display-time-mode)
 (which-function-mode)
 (pixel-scroll-precision-mode)
+(global-visual-line-mode)
 
 (setq-default display-line-numbers-type t)
 
