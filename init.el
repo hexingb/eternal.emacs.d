@@ -440,6 +440,13 @@
     (interactive)
     (ff-find-related-file t)))
 
+(use-package ibuffer
+  :bind ("C-x C-b" . ibuffer)
+  )
+
+(use-package ibuffer-vc
+  :hook (ibuffer . (lambda () (ibuffer-vc-set-filter-groups-by-vc-root))))
+
 (use-package edit-indirect)
 
 (use-package etags-regen
