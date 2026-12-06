@@ -393,7 +393,7 @@
   :init
   (doom-modeline-mode 1)
   :config
-  (setq doom-modeline-project-detection 'projec)
+  (setq doom-modeline-project-detection 'project)
   (setq doom-modeline-buffer-file-name-style 'relative-from-project)
   (set-face-attribute 'mode-line nil
                       :family my-modeline-font
