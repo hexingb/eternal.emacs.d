@@ -555,11 +555,11 @@
 (use-package cape
   :ensure t
   :init
-  ;; 注册补全源，按需取舍
-  (add-to-list 'completion-at-point-functions #'cape-dabbrev)   ;; 打开缓冲区里的单词
-  (add-to-list 'completion-at-point-functions #'cape-file)     ;; 文件路径补全
-  (add-to-list 'completion-at-point-functions #'cape-ispell)   ;; 拼写补全
-  ;; cape-elisp 用于 elisp 补全
+  ;; Register completion sources, enable/disable as needed
+  (add-to-list 'completion-at-point-functions #'cape-dabbrev)   ;; Open words in buffer
+  (add-to-list 'completion-at-point-functions #'cape-file)     ;; File path completion
+  (add-to-list 'completion-at-point-functions #'cape-ispell)   ;; Spelling completion
+  ;; cape-elisp for elisp completion
   (add-to-list 'completion-at-point-functions #'cape-elisp))
 
 ;;;;;;;;;;;;;;;;
@@ -1173,19 +1173,19 @@
 ;;;;
 
 (defvar my-notifier-blink-timer nil
-  "当前 mode-line 闪烁通知的定时器。")
+  "Timer for current mode-line blink notification.")
 (defvar my-notifier-blink-state nil
-  "闪烁状态切换标记。")
+  "Blink state toggle marker.")
 (defvar my-notifier-blink-elem nil
-  "保存插入到 global-mode-string 的元素，用于精准删除。")
+  "Save the element inserted into global-mode-string for precise deletion.")
 
 (defun my-notifier-blink-start (text &optional blink-interval timeout)
-  "Mode-line 闪烁提醒。
-TEXT：提示文字
-BLINK-INTERVAL：闪烁间隔（默认 0.4s）
-TIMEOUT：总时长，超时自动清除（默认 3s）"
+  "Mode-line blink notification.
+TEXT: Notification text
+BLINK-INTERVAL: Blink interval (default 0.4s)
+TIMEOUT: Total duration, automatically clear when timeout (default 3s)"
   (interactive "sBlink text: \nnBlink interval: \nnTimeout seconds: ")
-  ;; 先清理上一次残留，防止多个通知叠加
+  ;; First clean up previous residues to prevent multiple notifications from stacking
   (my-notifier-blink-stop)
 
   (setq blink-interval (or blink-interval 0.4)
@@ -1196,21 +1196,21 @@ TIMEOUT：总时长，超时自动清除（默认 3s）"
                     (propertize ,text 'face '(:foreground "#ff4444" :weight bold))
                   (propertize ,text 'face '(:foreground "#ffdd00" :weight bold)))))
 
-  ;; 插入到 global-mode-string 末尾
+  ;; Insert at the end of global-mode-string
   (add-to-list 'global-mode-string my-notifier-blink-elem t)
 
-  ;; 闪烁定时器
+  ;; Blink timer
   (setq my-notifier-blink-timer
         (run-with-timer 0 blink-interval
                         (lambda ()
                           (setq my-notifier-blink-state (not my-notifier-blink-state))
                           (force-mode-line-update t))))
 
-  ;; 超时定时器：到点自动关掉
+  ;; Timeout timer: automatically turn off when time is up
   (run-with-timer timeout nil #'my-notifier-blink-stop))
 
 (defun my-notifier-blink-stop ()
-  "停止闪烁、移除提示元素，恢复 mode-line。"
+  "Stop blinking, remove notification element, restore mode-line."
   (interactive)
   (when my-notifier-blink-timer
     (cancel-timer my-notifier-blink-timer)
