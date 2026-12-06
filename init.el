@@ -26,6 +26,9 @@
 (unless package-archive-contents
   (package-refresh-contents))
 
+(setq user-full-name "Bao Hexing")
+(setq user-mail-address "HexingB@qq.com")
+
 (setopt initial-major-mode 'fundamental-mode)  ; default mode for the *scratch* buffer
 (setopt display-time-default-load-average nil) ; this information is useless for most
 
@@ -179,12 +182,6 @@
                                         ;(let ((hl-line-hooks '(text-mode-hook prog-mode-hook)))
                                         ;  (mapc (lambda (hook) (add-hook hook 'hl-line-mode)) hl-line-hooks))
 
-;; Show matching delimiters
-(setopt show-paren-delay 0)
-(setopt show-paren-mode t)
-(setopt show-paren-style 'expression)   ; default is 'parenthesis and just does delimiters
-(setopt show-paren-context-when-offscreen 'overlay)
-
 ;; Show the tab-bar as soon as tab-bar functions are invoked
 (setopt tab-bar-show 1)
 
@@ -233,13 +230,17 @@
 ;; If you want to turn off the welcome screen, uncomment this
 ;; (setopt inhibit-splash-screen t)
 
+;; Show matching delimiters
+(setopt show-paren-mode t)
+(setopt show-paren-context-when-offscreen 'overlay)
+
 (setq inhibit-startup-message t
       initial-scratch-message ""
       warning-minimum-level :error
       create-lockfiles nil
       make-backup-files nil
       show-paren-delay 0
-      show-paren-style 'parenthesis
+      show-paren-style 'expression ; default is 'parenthesis and just does delimiters
       ring-bell-function 'ignore
       custom-file (expand-file-name "custom.el" user-emacs-directory)
       system-time-locale "C"
@@ -406,7 +407,6 @@
 ;;;;;;;;;;;;;;;;
 ;;;; vertico + orderless + marginalia + consult + embark + corfu + cape
 ;;;;;;;;;;;;;;;;
-
 
 (use-package vertico
   :init
