@@ -924,8 +924,8 @@
 (use-package emacs
   :config
   ;; Code folding config
-                                        ;(setopt hs-show-indicators t)         ; Show collapse indicators in margin
-                                        ;(setopt hs-display-lines-hidden t)    ; Show number of collapsed lines
+  ;; (setopt hs-show-indicators t)         ; Show collapse indicators in margin
+  ;; (setopt hs-display-lines-hidden t)    ; Show number of collapsed lines
 
   ;; Treesitter config
   ;; Enable tree-sitter in all available modes
@@ -971,8 +971,6 @@
   ;; writing prose.
   (add-hook 'prog-mode-hook 'tempel-setup-capf)
   (add-hook 'text-mode-hook 'tempel-setup-capf))
-
-
 
 ;;;;;;;;;;;;;;;;
 ;;;; programming languages
@@ -1079,9 +1077,6 @@
                              ;; other files if you want
                              ))
 
-  ;; Org-refile: where should org-refile look?
-  ;; (setq org-refile-targets 'FIXME)
-
   ;; configure org-capture templates; more details, see https://emacsdocs.org/docs/org/Capture-templates
   (setq org-capture-templates
         '(
@@ -1096,18 +1091,19 @@
           ("wl" "Logs" entry (file+headline my-org-default-file "Work") "* Log: %<%Y-%m-%d %H:%M> %? :work:\n")
           ))
 
-                                        ; (setq org-capture-templates
-                                        ;    '(("c" "Default Capture" entry (file "inbox.org")
-                                        ;       "* TODO %?\n%U\n%i")
-                                        ;      ;; Capture and keep an org-link to the thing we're currently working with
-                                        ;      ("r" "Capture with Reference" entry (file "inbox.org")
-                                        ;       "* TODO %?\n%U\n%i\n%a")
-                                        ;      ;; Define a section
-                                        ;      ("w" "Work")
-                                        ;      ("wm" "Work meeting" entry (file+headline "work.org" "Meetings")
-                                        ;       "** TODO %?\n%U\n%i\n%a")
-                                        ;      ("wr" "Work report" entry (file+headline "work.org" "Reports")
-                                        ;       "** TODO %?\n%U\n%i\n%a")))
+  ;;;; capture templates from emacs-bedrock
+  ;; (setq org-capture-templates
+  ;;       '(("c" "Default Capture" entry (file "inbox.org")
+  ;;          "* TODO %?\n%U\n%i")
+  ;;         ;; Capture and keep an org-link to the thing we're currently working with
+  ;;         ("r" "Capture with Reference" entry (file "inbox.org")
+  ;;          "* TODO %?\n%U\n%i\n%a")
+  ;;         ;; Define a section
+  ;;         ("w" "Work")
+  ;;         ("wm" "Work meeting" entry (file+headline "work.org" "Meetings")
+  ;;          "** TODO %?\n%U\n%i\n%a")
+  ;;         ("wr" "Work report" entry (file+headline "work.org" "Reports")
+  ;;          "** TODO %?\n%U\n%i\n%a")))
 
   ;; An agenda view lets you see your TODO items filtered and
   ;; formatted in different ways. You can have multiple agenda views;
@@ -1125,7 +1121,7 @@
   ;; that a task can be in. Run
   ;;     M-x describe-variable RET org-todo-keywords RET
   ;; for documentation on how these keywords work.
-  ;; (setq org-todo-keywords
+  ;; (setq org-todo-keywords from emacs-bedrock
   ;;       '((sequence "TODO(t)" "WAITING(w@/!)" "STARTED(s!)" "|" "DONE(d!)" "OBSOLETE(o@)")))
   (setq org-todo-keywords
         '((sequence "TODO(t!)" "Proceeding(p!)" "DONE(d!)")))
@@ -1137,25 +1133,25 @@
 
   (setq org-tag-alist '(("work" . ?w) ("study" . ?s) ("coding" . ?c)))
 
-  ;; Default tags
-                                        ;(setq org-tag-alist '(
-                                        ;                    ;; locale
-                                        ;                    (:startgroup)
-                                        ;                    ("home" . ?h)
-                                        ;                    ("work" . ?w)
-                                        ;                    ("school" . ?s)
-                                        ;                    (:endgroup)
-                                        ;                    (:newline)
-                                        ;                    ;; scale
-                                        ;                    (:startgroup)
-                                        ;                    ("one-shot" . ?o)
-                                        ;                    ("project" . ?j)
-                                        ;                    ("tiny" . ?t)
-                                        ;                    (:endgroup)
-                                        ;                    ;; misc
-                                        ;                    ("meta")
-                                        ;                    ("review")
-                                        ;                    ("reading")))
+  ;; Default tags from emacs-bedrock
+  ;; (setq org-tag-alist '(
+  ;;                       ;; locale
+  ;;                       (:startgroup)
+  ;;                       ("home" . ?h)
+  ;;                       ("work" . ?w)
+  ;;                       ("school" . ?s)
+  ;;                       (:endgroup)
+  ;;                       (:newline)
+  ;;                       ;; scale
+  ;;                       (:startgroup)
+  ;;                       ("one-shot" . ?o)
+  ;;                       ("project" . ?j)
+  ;;                       ("tiny" . ?t)
+  ;;                       (:endgroup)
+  ;;                       ;; misc
+  ;;                       ("meta")
+  ;;                       ("review")
+  ;;                       ("reading")))
 
   (advice-add 'org-refile :after
               (lambda (&rest _)
