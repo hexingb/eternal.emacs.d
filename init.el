@@ -8,11 +8,12 @@
 ;; 4. lsp server programs: clangd, pyright-langserver, rust-analyzer, gopls
 ;; 5. [optional] libtool for compiling libvterm and jinx
 
+;; NOTE: if you add new packages, make sure run M-x package-quickstart-refresh.
+
 ;;;;;;;;;;;;;;;;
 ;;;; use-package
 ;;;;;;;;;;;;;;;;
 
-(setq package-enable-at-startup nil)
 (require 'package)
 (setq package-archives '(("gnu"    . "https://mirrors.tuna.tsinghua.edu.cn/elpa/gnu/")
                          ("nongnu" . "https://mirrors.tuna.tsinghua.edu.cn/elpa/nongnu/")
@@ -20,11 +21,8 @@
       package-archive-priorities '(("gnu" . 30)
                                    ("nongnu" . 20)
                                    ("melpa" . 10)))
-(package-initialize)
 (setq use-package-always-ensure t
       use-package-expand-minimally t)
-(unless package-archive-contents
-  (package-refresh-contents))
 
 (setq user-full-name "Bao Hexing")
 (setq user-mail-address "HexingB@qq.com")
@@ -306,9 +304,13 @@
 
 (setq-default display-line-numbers-type t)
 
-(require 'dired-x)
-(add-hook 'dired-mode-hook (lambda () (dired-omit-mode 1)))
-(setq dired-omit-files (concat dired-omit-files "\\|^\\..+$"))
+(use-package dired-x
+  :ensure nil
+  :after dired
+  :demand t
+  :hook (dired-mode . dired-omit-mode)
+  :config
+  (setq dired-omit-files (concat dired-omit-files "\\|^\\..+$")))
 
 (setq eshell-save-history-on-exit t
       eshell-history-size         512
@@ -416,7 +418,6 @@
   (vertico-count 36)
   (vertico-resize t)
   :bind (:map vertico-map
-              ("/" . vertico-directory-enter)
               ("DEL" . vertico-directory-delete-char)
               ("M-RET" . minibuffer-force-complete-and-exit)
               ("M-TAB" . minibuffer-complete)
@@ -574,13 +575,32 @@
     (keymap-set eshell-mode-map "C-r" 'consult-history))
   :hook ((eshell-mode . bedrock/setup-eshell)))
 
-;; Eat: Emulate A Terminal
-(use-package eat
-  :custom
-  (eat-term-name "xterm")
-  :config
-  (eat-eshell-mode)                     ; use Eat to handle term codes in program output
-  (eat-eshell-visual-command-mode))     ; commands like less will be handled by Eat
+;;;; Eat: Emulate A Terminal
+;; (use-package eat
+;;   :custom
+;;   (eat-term-name "xterm")
+;;   :config
+;;   (eat-eshell-mode)                     ; use Eat to handle term codes in program output
+;;   (eat-eshell-visual-command-mode))     ; commands like less will be handled by Eat
+
+;;;; manual installation:
+;;;; wget "https://github.com/dakra/ghostel/releases/download/v0.68.0/ghostel-module-x86_64-linux.so" -O ~/.emacs.d/elpa/ghostel-20261201.918/ghostel-module.so
+(use-package ghostel
+  :defer t
+  :ensure t
+  ;; :custom
+  ;; (ghostel-shell-integration nil) ;; if your fish shell version is low
+  )
+
+(use-package ghostel-eshell
+  :ensure nil ;; already in ghostel
+  :defer t
+  :hook (eshell-load . ghostel-eshell-visual-command-mode))
+
+(use-package ghostel-org
+  :ensure nil ;; already in ghostel
+  :defer t
+  :after org)
 
 ;;;; I use ace-pinyin instead.
 
@@ -605,8 +625,13 @@
   (global-set-key [remap mark-sexp] #'easy-mark))
 
 (use-package vlf
-  :config
-  (require 'vlf-setup))
+  :commands vlf
+  :init
+  ;; Install the large-file prompt and Dired binding without loading the viewer.
+  (require 'vlf-setup)
+  ;; Dired-X may load on the first Dired buffer and overwrite VLF's binding.
+  (with-eval-after load 'dired-x
+                   (keymap-set dired-mode-map "V" #'dired-vlf)))
 
 (use-package which-key
   :ensure t
@@ -651,6 +676,7 @@
 
 ;; Olivetti: Set the window margins so your text is centered
 (use-package olivetti
+  :defer t
   ;; Uncomment below to make olivetti-mode turn on automatically in certain modes
                                         ; :hook ((markdown-mode . olivetti-mode))
   )
@@ -677,6 +703,8 @@
   :ensure t
   :hook (((text-mode prog-mode org-mode) . jinx-mode))
   :bind (("C-;" . jinx-correct))
+  :config
+  (add-to-list 'jinx-exclude-regexps '(t "\\cc\\|\\cj\\|\\ch"))
   :custom
   (jinx-camel-modes '(prog-mode))
   (jinx-delay 0.01))
@@ -734,7 +762,6 @@
   )
 
 (use-package yasnippet
-  :defer 2
   :diminish yas-minor-mode
   :config
   (yas-reload-all)
@@ -772,10 +799,12 @@
   (prog-mode . yafolding-mode))
 
 (use-package treemacs
+  :commands treemacs
   :custom
+  (treemacs-width 32)
+  :config
   (treemacs-follow-mode t)
-  (treemacs-project-follow-mode t)
-  (treemacs-width 32))
+  (treemacs-project-follow-mode t))
 
 (use-package project
   :ensure nil
@@ -800,9 +829,10 @@
   )
 
 (use-package ibuffer-vc
+  :defer t
   :hook (ibuffer . (lambda () (ibuffer-vc-set-filter-groups-by-vc-root))))
 
-(use-package edit-indirect)
+(use-package edit-indirect :defer t)
 
 (use-package etags-regen
   :config
@@ -812,6 +842,7 @@
 
 (use-package flymake
   :ensure nil
+  :defer t
   :init
   (setq flymake-no-changes-timeout 1.5)
   (setq flymake-start-syntax-check-on-newline nil)
@@ -824,15 +855,11 @@
 
 
 (use-package eglot
+  :ensure nil
+  :commands (eglot eglot-ensure)
   :custom
   (eglot-send-changes-idle-time 0.1)
   (eglot-extend-to-xref t)              ; activate Eglot in referenced non-project files
-
-
-  )
-
-(use-package eglot
-  :ensure nil
   :init
   (setq eglot-stay-out-of '(flymake)) ;; CAUTION! Without this, the cursor moves very laggy.
   (setq eglot-autoshutdown t)
@@ -911,15 +938,14 @@
   (eldoc-box-lighter "")
   :hook (prog-mode . eldoc-box-hover-mode))
 
-(use-package realgud)
+(use-package realgud :defer t)
 
 (use-package markdown-mode
   :hook ((markdown-mode . visual-line-mode)))
 
-(use-package yaml-mode)
+(use-package yaml-mode :defer t)
 
-(use-package json-mode)
-
+(use-package json-mode :defer t)
 
 (use-package emacs
   :config
@@ -1024,9 +1050,13 @@
   :bind (:map global-map
               ("C-c l s" . org-store-link)          ; Mnemonic: link → store
               ("C-c l i" . org-insert-link-global)) ; Mnemonic: link → insert
+  :init
+  ;; keep commands like org-id-goto and org-publish available before Org loads.
+  (require 'org-loaddefs)
+  (setq org-id-link-to-org-use-id 'create-if-interactive-and-no-custom-id)
   :config
-  (require 'oc-csl)                     ; citation support
-  (add-to-list 'org-export-backends 'md)
+  (add-to-list 'org-modules 'org-id) ;; register ID links on first Org use
+  (add-to-list 'org-export-backends 'md) ;; loaded when Org exports
 
   ;; Make org-open-at-point follow file links in the same window
   (setf (cdr (assoc 'file org-link-frame-setup)) 'find-file)
@@ -1040,9 +1070,6 @@
   :config
   (setq org-appear-autolinks t)
   :hook (org-mode . org-appear-mode))
-
-(require 'org-id)
-(setq org-id-link-to-org-use-id 'create-if-interactive-and-no-custom-id)
 
 (defconst my-org-root-directory "~/org")
 (defconst my-org-default-file (expand-file-name "index.org" my-org-root-directory))
@@ -1281,9 +1308,9 @@ TIMEOUT: Total duration, automatically clear when timeout (default 3s)"
 (use-package org-contrib)
 
 (use-package htmlize
-  :config
-  (setq org-html-htmlize-output-type 'inline-css)
-  :commands (org-export-dispatch))
+  :defer t
+  :init
+  (setq org-html-htmlize-output-type 'inline-css))
 
 (use-package org
   :ensure nil
@@ -1338,5 +1365,24 @@ TIMEOUT: Total duration, automatically clear when timeout (default 3s)"
           ("gtd" :components ("notes" "notes-static"))
           ))
   )
+
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;; LLM Agents
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(use-package eca
+  :ensure t
+  :bind (("C-c e" . eca-transient-menu)
+         ("C-c E" . eca))
+  :custom
+  (eca-custom-command '("~/.emacs.d/eca/eca" "server")) ;; Optional if you download eca manually
+  (eca-settings-tab-line t))
+
+(use-package ai-code
+  :config
+  (ai-code-set-backend 'opencode)
+  ;; Optional: use a narrower transient menu on smaller frames
+  ;; (setq ai-code-menu-layout 'two-columns)
+  (global-set-key (kbd "C-c a") #'ai-code-menu))
 
 ;; The configurations ends here.

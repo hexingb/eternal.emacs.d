@@ -13,7 +13,16 @@
 
 ;; Startup speed, annoyance suppression
 (setq bedrock--initial-gc-threshold gc-cons-threshold)
-(setq gc-cons-threshold 10000000)
+(add-hook 'emacs-startup-hook
+          (lambda ()
+            (run-with-idle-timer 1 nil
+                                 (lambda () (setq gc-cons-threshold 10000000))))
+          90)
+;; Load the build-in library before package activation adds ELPA to load-path
+(require 'package)
+;; Run M-x package-quickstart-refresh once if the cache does not exist yet.
+(setq package-quickstart t)
+
 (setq byte-compile-warnings '(not obsolete))
 (setq warning-suppress-log-types '((comp) (bytecomp)))
 (setq native-comp-async-report-warnings-errors 'silent)

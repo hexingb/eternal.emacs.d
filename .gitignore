@@ -6,6 +6,8 @@ easysession
 eln-cache
 elpa
 history
+package-quickstart.el
+package-quickstart.elc
 projects
 straight
 transient
