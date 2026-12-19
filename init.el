@@ -21,6 +21,9 @@
       package-archive-priorities '(("gnu" . 30)
                                    ("nongnu" . 20)
                                    ("melpa" . 10)))
+;; Batch callers such as Org async export skip automatic package activation.
+(when noninteractive
+  (package-activate-all))
 (setq use-package-always-ensure t
       use-package-expand-minimally t)
 
@@ -213,9 +216,9 @@
   :bind (:map global-map
               ("C-c C-t" . tab-bar-transient)))
 
-;; (use-package emacs
-;;   :config
-;;   (load-theme 'modus-vivendi))          ; for light theme, use modus-operandi
+(use-package emacs
+  :config
+  (load-theme 'modus-vivendi-tritanopia))
 
 
 ;;;;;;;;;;;;;;;;
@@ -579,9 +582,8 @@
 ;; (use-package eat
 ;;   :custom
 ;;   (eat-term-name "xterm")
-;;   :config
-;;   (eat-eshell-mode)                     ; use Eat to handle term codes in program output
-;;   (eat-eshell-visual-command-mode))     ; commands like less will be handled by Eat
+;;   :hook ((eshell-load . eat-eshell-mode)
+;;          (eshell-load . eat-eshell-visual-command-mode)))
 
 ;;;; manual installation:
 ;;;; wget "https://github.com/dakra/ghostel/releases/download/v0.68.0/ghostel-module-x86_64-linux.so" -O ~/.emacs.d/elpa/ghostel-20261201.918/ghostel-module.so
@@ -630,7 +632,7 @@
   ;; Install the large-file prompt and Dired binding without loading the viewer.
   (require 'vlf-setup)
   ;; Dired-X may load on the first Dired buffer and overwrite VLF's binding.
-  (with-eval-after load 'dired-x
+  (with-eval-after-load 'dired-x
                    (keymap-set dired-mode-map "V" #'dired-vlf)))
 
 (use-package which-key
@@ -1314,9 +1316,8 @@ TIMEOUT: Total duration, automatically clear when timeout (default 3s)"
 
 (use-package org
   :ensure nil
+  :defer t
   :config
-  (require 'ox-publish)
-  (require 'ox-md nil t) ;; for markdown export
   (setq org-export-html-coding-system 'utf-8-unix)
   (setq org-html-viewport nil)
   (setq org-export-with-toc 3
@@ -1380,6 +1381,7 @@ TIMEOUT: Total duration, automatically clear when timeout (default 3s)"
 
 (use-package ai-code
   :config
+  (ai-code-session-attention-mode 1)
   (ai-code-set-backend 'opencode)
   ;; Optional: use a narrower transient menu on smaller frames
   ;; (setq ai-code-menu-layout 'two-columns)

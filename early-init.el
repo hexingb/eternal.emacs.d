@@ -12,7 +12,7 @@
 (add-to-list 'warning-suppress-types '(files missing-lexbind-cookie))
 
 ;; Startup speed, annoyance suppression
-(setq bedrock--initial-gc-threshold gc-cons-threshold)
+(setq gc-cons-threshold (* 64 1024 1024))
 (add-hook 'emacs-startup-hook
           (lambda ()
             (run-with-idle-timer 1 nil
