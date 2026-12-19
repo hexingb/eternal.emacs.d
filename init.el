@@ -459,15 +459,10 @@
          ("C-x b" . consult-buffer)     ; orig. switch-to-buffer
          ("M-y"   . consult-yank-pop)   ; orig. yank-pop
          ;; Searching
-         ("M-s r" . consult-ripgrep)
-         ("M-s l" . consult-line)       ; Alternative: rebind C-s to use
-         ("M-s s" . consult-line)       ; consult-line instead of isearch, bind
          ("M-s L" . consult-line-multi) ; isearch to M-s s
          ("M-s o" . consult-outline)
-
          ("C-x p g" . consult-ripgrep) ;; follow project keybindings
          ("C-s" . consult-line)
-
          ;; Isearch integration
          :map isearch-mode-map
          ("M-e" . consult-isearch-history)   ; orig. isearch-edit-string
@@ -633,7 +628,7 @@
   (require 'vlf-setup)
   ;; Dired-X may load on the first Dired buffer and overwrite VLF's binding.
   (with-eval-after-load 'dired-x
-                   (keymap-set dired-mode-map "V" #'dired-vlf)))
+    (keymap-set dired-mode-map "V" #'dired-vlf)))
 
 (use-package which-key
   :ensure t
