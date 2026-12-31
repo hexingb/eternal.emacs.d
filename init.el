@@ -183,38 +183,9 @@
                                         ;(let ((hl-line-hooks '(text-mode-hook prog-mode-hook)))
                                         ;  (mapc (lambda (hook) (add-hook hook 'hl-line-mode)) hl-line-hooks))
 
-;; Show the tab-bar as soon as tab-bar functions are invoked
-(setopt tab-bar-show 1)
-
-;; Add the time to the tab-bar, if visible
-(add-to-list 'tab-bar-format 'tab-bar-format-align-right 'append)
-(add-to-list 'tab-bar-format 'tab-bar-format-global 'append)
 (setopt display-time-format "%a %F %T")
 (setopt display-time-interval 1)
 (display-time-mode)
-
-;; A transient menu to make working with the tab-bar easier
-;; The `transient' library is built-in and makes defining little menus
-;; easy to work with. Activate this menu with `C-c C-t'.
-(use-package transient
-  :ensure nil                           ; built-in
-  :config
-  ;; You can define as many of these as you like
-  (transient-define-prefix tab-bar-transient ()
-    "Tab-bar menu"
-    [["Creation"
-      ("t" "new tab" tab-bar-new-tab)
-      ("n" "next command in new tab" other-tab-prefix)]
-     ["Movement"
-      ("j" "jump to tab" tab-switch)
-      ("h" "move left" tab-bar-move-tab-backward :transient t)
-      ("l" "move right" tab-bar-move-tab :transient t)]]
-    [["Management"
-      ("r" "rename tab" tab-rename)]]
-    [[""
-      ("RET" "Done" transient-quit-one)]])
-  :bind (:map global-map
-              ("C-c C-t" . tab-bar-transient)))
 
 (use-package emacs
   :config
@@ -248,10 +219,10 @@
       large-file-warning-threshold 5000000)
 
 (tool-bar-mode -1)
-(setq tab-bar-show nil)
+(setopt tab-bar-show nil)
+(tab-bar-mode -1)
 (when (display-graphic-p)
-  (toggle-scroll-bar -1)
-  (tab-bar-mode -1))
+  (toggle-scroll-bar -1))
 (setq-default cursor-type 'box
               indent-tabs-mode nil
               tab-width 4
@@ -300,9 +271,7 @@
 (savehist-mode)
 
 
-(display-time-mode)
 (which-function-mode)
-(pixel-scroll-precision-mode)
 (global-visual-line-mode)
 
 (setq-default display-line-numbers-type t)
@@ -361,6 +330,8 @@
 
 (use-package easysession
   :demand t ;; ensures the package is loaded immediately upon startup
+  ;; :custom
+  ;; (easysession-enable-frameset-restore nil)
   :config
   (setq easysession-save-interval (* 10 60))
   (setq easysession-switch-to-save-session t)
@@ -390,13 +361,12 @@
 ;; font file SymbolsNerdFont-Regular.ttf saving it in ~/.local/share/fonts
 ;; and execute: fc-cache -fv ~/.local/share/fonts
 (use-package nerd-icons
+  :defer t
   :custom
   (nerd-icons-font-family my-symbol-font)
   )
 
 (use-package doom-modeline
-  :init
-  (doom-modeline-mode 1)
   :config
   (setq doom-modeline-project-detection 'project)
   (setq doom-modeline-buffer-file-name-style 'relative-from-project)
@@ -407,6 +377,7 @@
                       :family my-modeline-font
                       :slant 'italic)
   ;; (set-fringe-mode '(0 . 0))
+  (doom-modeline-mode 1)
   )
 
 ;;;;;;;;;;;;;;;;
@@ -476,13 +447,12 @@
 ;; super-charged right-click.
 (use-package embark
   :demand t
-  :after (avy embark-consult)
-  :bind ;; (("C-c a" . embark-act))        ; bind this to an easy key to hit
-  (("C-." . embark-act)
-   ("C-;" . embark-dwim)
-   ("C-h B" . embark-bindings))
+  :bind (("C-o" . embark-act)
+         ;; ("C-i" . embark-dwim) ;; I find no proper keybinding for this. just do "C-o Ret" instead.
+         ("C-h B" . embark-bindings))
   :init
   (setq prefix-help-command #'embark-prefix-help-command)
+  :config
   ;; Add the option to run embark when using avy
   (defun bedrock/avy-action-embark (pt)
     (unwind-protect
@@ -495,12 +465,9 @@
 
   ;; After invoking avy-goto-char-timer, hit "." to run embark at the next
   ;; candidate you select
-  (setf (alist-get ?. avy-dispatch-alist) 'bedrock/avy-action-embark)
+  (with-eval-after-load 'avy
+    (setf (alist-get ?. avy-dispatch-alist) 'bedrock/avy-action-embark))
 
-  :config
-  ;; Replace which-key-mode with a completing-read menu that does
-  ;; approximately the same thing
-  (which-key-mode -1)
   ;; (setopt embark-auto-prefix-help-delay 1.0)
   ;; (embark-auto-prefix-help-mode) ;; not found this mode in embark-1.2
   )
@@ -510,6 +477,21 @@
   :hook
   (embark-collect-mode . consult-preview-at-point-mode))
 
+;; Embark multi-selection: on each candidate, C-o SPC toggles selection.
+;; With a nonempty selection, C-o A acts on selected candidates; with no
+;; selection, it acts on every currently matching candidate.
+;; Files: in C-x C-f, select files with C-o SPC, then C-o A d to delete them.
+;; Current buffer: C-s (consult-line), select result lines, then C-o E to
+;; export to Occur. Press e there to edit, M-% to replace, and save the
+;; original buffer. Each consult-line candidate represents a whole line.
+;; Project search: C-x p g (consult-ripgrep), select results, then C-o E
+;; to export to a grep buffer. Press C-c C-p for wgrep, use M-% to replace,
+;; then C-c C-c to apply changes and C-x s to save the modified buffers.
+(use-package wgrep
+  :after grep
+  :bind (:map grep-mode-map
+              ("C-c C-p" . wgrep-change-to-wgrep-mode)))
+
 (use-package corfu
   :ensure t
   :init
@@ -518,7 +500,7 @@
         corfu-auto-delay 0.15
         corfu-popupinfo-delay 0.)
   :config
-  (corfu-mode 1))
+  (global-corfu-mode 1))
 
 ;; Pretty icons for corfu
 (use-package kind-icon
@@ -556,10 +538,7 @@
   :init
   ;; Register completion sources, enable/disable as needed
   (add-to-list 'completion-at-point-functions #'cape-dabbrev)   ;; Open words in buffer
-  (add-to-list 'completion-at-point-functions #'cape-file)     ;; File path completion
-  (add-to-list 'completion-at-point-functions #'cape-ispell)   ;; Spelling completion
-  ;; cape-elisp for elisp completion
-  (add-to-list 'completion-at-point-functions #'cape-elisp))
+  (add-to-list 'completion-at-point-functions #'cape-file))    ;; File path completion
 
 ;;;;;;;;;;;;;;;;
 ;;;; utilities
@@ -645,7 +624,8 @@
 
 (use-package diminish
   :config
-  (diminish 'visual-line-mode))
+  (diminish 'visual-line-mode)
+  (diminish 'abbrev-mode))
 
 (use-package ace-window
   :ensure t
@@ -669,7 +649,8 @@
 
 (use-package amx
   :ensure t
-  :init (amx-mode))
+  :defer t
+  :hook (emacs-startup . amx-mode))
 
 ;; Olivetti: Set the window margins so your text is centered
 (use-package olivetti
@@ -777,8 +758,8 @@
 
 (use-package apheleia
   :diminish
-  :init
-  (apheleia-global-mode t)
+  :defer t
+  :hook (emacs-startup . apheleia-global-mode)
   :config
   ;; If no .clang-format is found, do nothing.
   (setf (alist-get 'clang-format apheleia-formatters)
@@ -808,7 +789,6 @@
   :custom
   (project-mode-line t)
   (project-vc-extra-root-markers '(".project"))
-  (project-auto-enable-backends t)
   :bind
   (
    (:map project-prefix-map
@@ -832,8 +812,9 @@
 (use-package edit-indirect :defer t)
 
 (use-package etags-regen
+  :defer t
+  :hook (emacs-startup . etags-regen-mode)
   :config
-  (etags-regen-mode 1)
   (setq etags-regen-program "ctags -e")
   (setq etags-regen-ignores '("build/**" "dist/**" "*.min.js")))
 
@@ -842,12 +823,7 @@
   :defer t
   :init
   (setq flymake-no-changes-timeout 1.5)
-  (setq flymake-start-syntax-check-on-newline nil)
-  (setq flymake-max-errors 30)
-  (setq flymake-max-warnings 30)
   (setq flymake-fringe-indicator-position nil)
-  (setq flymake-warning-face 'warning)
-  (setq flymake-error-face 'error)
   )
 
 
@@ -887,9 +863,6 @@
 	        (elixir  (maxCompletions . 100))))
   (setq eglot-events-buffer-config '(:size 0)
         eglot-report-progress nil
-        eglot-inlay-hints nil
-        eglot-document-highlight nil
-        eglot-eldoc-enable nil
         eglot-sync-connect nil)
 
   (defun my/eglot-toggle ()
@@ -922,17 +895,23 @@
 
 (use-package eldoc
   :diminish
+  :defer t
+  :hook (emacs-startup . global-eldoc-mode)
   :config
-  (global-eldoc-mode 1)
   (setq eldoc-echo-area-use-multiline-p 3
         eldoc-echo-area-display-truncation-message nil))
 
 (use-package eldoc-box
   :diminish eldoc-box-hover-mode
   :custom
-  (eldoc-box-max-pixel-width 720)
+  (eldoc-box-max-pixel-width (lambda () (min 560 (/ (frame-pixel-width) 3))))
   (eldoc-box-max-pixel-height 900)
   (eldoc-box-lighter "")
+  :config
+  (setq eldoc-box-position-function
+        (lambda (width _height)
+          (cons (max 0 (- (frame-pixel-width) width 16))
+                16)))
   :hook (prog-mode . eldoc-box-hover-mode))
 
 (use-package realgud :defer t)
@@ -952,12 +931,12 @@
 
   ;; Treesitter config
   ;; Enable tree-sitter in all available modes
-  (setopt treesit-enabled-modes t)
+  (setq treesit-enabled-modes t)
   ;; Amount to highlight: integer between 1-4; 4 is max highlighting
-  (setopt treesit-font-lock-level 3)
+  (setq treesit-font-lock-level 3)
   ;; What to do if language grammar not installed: default is `ask';
   ;; other options are `always', and `ask-dir'.
-  (setopt treesit-auto-install-grammar 'ask)
+  (setq treesit-auto-install-grammar 'ask)
 
   :hook
   ;; Auto parenthesis matching
@@ -1020,12 +999,6 @@
 (setq org-directory "~/org/") ; Non-absolute paths for agenda and
                                         ; capture templates will look here.
 
-;;; Phase 3 variables
-
-;; Org-roam variables
-(setq org-roam-directory "~/Documents/org-roam/")
-(setq org-roam-index-file "~/Documents/org-roam/index.org")
-
 ;;; Optional variables
 
 ;; Advanced: Custom link types
@@ -1041,9 +1014,10 @@
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (use-package org
-  :hook ((org-mode . visual-line-mode)  ; wrap lines at word breaks
-         (org-mode . flyspell-mode))    ; spell checking!
+  :hook (org-mode . visual-line-mode)  ; wrap lines at word breaks
 
+  :custom
+  (org-return-follows-link t)
   :bind (:map global-map
               ("C-c l s" . org-store-link)          ; Mnemonic: link → store
               ("C-c l i" . org-insert-link-global)) ; Mnemonic: link → insert
@@ -1132,12 +1106,12 @@
   ;; An agenda view lets you see your TODO items filtered and
   ;; formatted in different ways. You can have multiple agenda views;
   ;; please see the org-mode documentation for more information.
-  (setq org-agenda-custom-commands
-        '(("n" "Agenda and All Todos"
-           ((agenda)
-            (todo)))
-          ("w" "Work" agenda ""
-           ((org-agenda-files '("work.org"))))))
+  ;; (setq org-agenda-custom-commands
+  ;;       '(("n" "Agenda and All Todos"
+  ;;          ((agenda)
+  ;;           (todo)))
+  ;;         ("w" "Work" agenda ""
+  ;;          ((org-agenda-files '("work.org"))))))
 
   (setq org-reverse-note-order t)
 
@@ -1181,9 +1155,7 @@
               (lambda (&rest _)
                 (org-save-all-org-buffers)))
 
-  (advice-add 'org-capture :after
-              (lambda (&rest _)
-                (org-save-all-org-buffers)))
+  (add-hook 'org-capture-after-finalize-hook #'org-save-all-org-buffers)
   :bind
   (("C-c d" . org-cycle-agenda-files)
    ("C-c c" . org-capture)
@@ -1198,6 +1170,8 @@
 
 (defvar my-notifier-blink-timer nil
   "Timer for current mode-line blink notification.")
+(defvar my-notifier-timeout-timer nil
+  "Timer for clearing the current mode-line notification.")
 (defvar my-notifier-blink-state nil
   "Blink state toggle marker.")
 (defvar my-notifier-blink-elem nil
@@ -1231,7 +1205,8 @@ TIMEOUT: Total duration, automatically clear when timeout (default 3s)"
                           (force-mode-line-update t))))
 
   ;; Timeout timer: automatically turn off when time is up
-  (run-with-timer timeout nil #'my-notifier-blink-stop))
+  (setq my-notifier-timeout-timer
+        (run-with-timer timeout nil #'my-notifier-blink-stop)))
 
 (defun my-notifier-blink-stop ()
   "Stop blinking, remove notification element, restore mode-line."
@@ -1239,6 +1214,9 @@ TIMEOUT: Total duration, automatically clear when timeout (default 3s)"
   (when my-notifier-blink-timer
     (cancel-timer my-notifier-blink-timer)
     (setq my-notifier-blink-timer nil))
+  (when my-notifier-timeout-timer
+    (cancel-timer my-notifier-timeout-timer)
+    (setq my-notifier-timeout-timer nil))
   (when my-notifier-blink-elem
     (setq global-mode-string (delq my-notifier-blink-elem global-mode-string))
     (setq my-notifier-blink-elem nil))
@@ -1339,7 +1317,7 @@ TIMEOUT: Total duration, automatically clear when timeout (default 3s)"
            :email ,user-mail-address
            :htmlized-source t
            :with-creator t
-           :exclude ,(regexp-opt '("archive" "dotfiles" "logs" "static"))
+           :exclude ,(regexp-opt '("archive" "dotfiles" "logs" "static" ".venv" "src" "mkdocs.yml" "theme"))
            :exclude-tags ("noexport" "todo")
            :html-preamble nil
            :html-postamble nil
@@ -1355,7 +1333,7 @@ TIMEOUT: Total duration, automatically clear when timeout (default 3s)"
            :publishing-directory ,my-org-publish-directory
            :recursive t
            :publishing-function org-publish-attachment
-           :exclude ,(regexp-opt '("archive" "dotfiles" "logs" "static"))
+           :exclude ,(regexp-opt '("archive" "dotfiles" "logs" "static" ".venv" "src" "mkdocs.yml" "theme"))
            )
 
           ("gtd" :components ("notes" "notes-static"))
@@ -1371,15 +1349,17 @@ TIMEOUT: Total duration, automatically clear when timeout (default 3s)"
   :bind (("C-c e" . eca-transient-menu)
          ("C-c E" . eca))
   :custom
-  (eca-custom-command '("~/.emacs.d/eca/eca" "server")) ;; Optional if you download eca manually
+  ;; (eca-custom-command '("~/.emacs.d/eca/eca" "server")) ;; Optional if you download eca manually
   (eca-settings-tab-line t))
 
 (use-package ai-code
+  :defer t
+  :bind ("C-c i" . ai-code-menu)
   :config
   (ai-code-session-attention-mode 1)
   (ai-code-set-backend 'opencode)
   ;; Optional: use a narrower transient menu on smaller frames
   ;; (setq ai-code-menu-layout 'two-columns)
-  (global-set-key (kbd "C-c a") #'ai-code-menu))
+  )
 
 ;; The configurations ends here.
