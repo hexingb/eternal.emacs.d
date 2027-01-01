@@ -21,18 +21,15 @@
 ;; Load the build-in library before package activation adds ELPA to load-path
 (require 'package)
 ;; Run M-x package-quickstart-refresh once if the cache does not exist yet.
-(setq package-quickstart t)
+;; (setq package-quickstart t)
 
 (setq byte-compile-warnings '(not obsolete))
 (setq warning-suppress-log-types '((comp) (bytecomp)))
 (setq native-comp-async-report-warnings-errors 'silent)
+(setq auto-compile-mode nil)
 
 ;; Silence stupid startup message
 (advice-add #'display-startup-echo-area-message :override #'ignore)
-
-;; Tell use-package to install if missing by default
-;; Use `:ensure nil' in packages you *don't* want to install
-(setq use-package-always-ensure t)
 
 ;; Setting *-resize-pixelwise to `t' lets frames/windows resize
 ;; smoothly at sub-character increments

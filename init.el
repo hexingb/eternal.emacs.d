@@ -15,6 +15,8 @@
 ;;;;;;;;;;;;;;;;
 
 (require 'package)
+(require 'use-package)
+
 (setq package-archives '(("gnu"    . "https://mirrors.tuna.tsinghua.edu.cn/elpa/gnu/")
                          ("nongnu" . "https://mirrors.tuna.tsinghua.edu.cn/elpa/nongnu/")
                          ("melpa"  . "https://mirrors.tuna.tsinghua.edu.cn/elpa/melpa/"))
@@ -311,23 +313,6 @@
 
 (add-hook 'text-mode-hook 'visual-wrap-prefix-mode)
 
-;;;; The desktop-save-mode works well, except that it conflicts with etags-regen-mode sometimes.
-
-;; (require 'desktop)
-;; (setq desktop-restore-eager 2
-;;       desktop-dirname             user-emacs-directory
-;;       desktop-base-file-name      "emacs.desktop"
-;;       desktop-base-lock-name      "lock"
-;;       desktop-path                (list desktop-dirname)
-;;       desktop-save                t
-;;       desktop-files-not-to-save   "^$" ;reload tramp paths
-;;       desktop-load-locked-desktop nil
-;;       desktop-auto-save-timeout   30)
-;; (unless noninteractive
-;;   (desktop-save-mode 1))
-
-;;;; Try easysession instead.
-
 (use-package easysession
   :demand t ;; ensures the package is loaded immediately upon startup
   ;; :custom
@@ -509,28 +494,6 @@
   :config
   (add-to-list 'corfu-margin-formatters #'kind-icon-margin-formatter))
 
-;; Corfu: Popup completion-at-point
-;; (use-package corfu
-;;   :init
-;;   (global-corfu-mode)
-;;   :bind
-;;   (:map corfu-map
-;;         ("SPC" . corfu-insert-separator)
-;;         ("C-n" . corfu-next)
-;;         ("C-p" . corfu-previous)))
-
-;;;;;;;;;;;;;;;; not this package in my package list
-;; Part of corfu
-;; (use-package corfu-popupinfo
-;;   :after corfu
-;;   :ensure t
-;;   :hook (corfu-mode . corfu-popupinfo-mode)
-;;   :custom
-;;   (corfu-popupinfo-delay '(0.25 . 0.1))
-;;   (corfu-popupinfo-hide nil)
-;;   :config
-;;   (corfu-popupinfo-mode))
-
 ;; Fancy completion-at-point functions; there's too much in the cape package to
 ;; configure here; dive in when you're comfortable!
 (use-package cape
@@ -578,16 +541,6 @@
   :defer t
   :after org)
 
-;;;; I use ace-pinyin instead.
-
-;; (use-package avy
-;;   :demand t
-;;   :bind (("C-c j" . avy-goto-line)
-;;          ("s-j"   . avy-goto-char-timer)
-;; 	 :map isearch-mode-map
-;; 	 ("s-j" . avy-isearch)		; Jump to highlighted isearch candidate
-;; 	 ))
-
 (use-package ace-pinyin
   :diminish ace-pinyin-mode
   :commands (ace-pinyin-jump-char-2)
@@ -616,10 +569,10 @@
   (which-key-mode 1))
 
 (use-package exec-path-from-shell
-  :if (memq window-system '(mac ns))
+  ;; :if (memq window-system '(mac ns))
   :ensure t
-  :init
-  (setq exec-path-from-shell-arguments nil)
+  :config
+  ;; (setq exec-path-from-shell-arguments nil)
   (exec-path-from-shell-initialize))
 
 (use-package diminish
@@ -686,44 +639,6 @@
   :custom
   (jinx-camel-modes '(prog-mode))
   (jinx-delay 0.01))
-
-;;;; pinentry is useless at present.
-
-;; (use-package pinentry
-;;   :demand t
-;;   :init
-;;   (setq epg-pinentry-mode 'loopback)
-;;   :config
-;;   (require 'epg)
-;;   (pinentry-start))
-
-;;;; I switch to easysession.
-
-;; (use-package recentf
-;;   :defer 9
-;;   :custom
-;;   (recentf-auto-cleanup 432000)
-;;   (recentf-max-saved-items 128)
-;;   (recentf-save-file (concat user-emacs-directory "/recentf"))
-;;   :config
-;;   (recentf-mode 1))
-
-;;;; Following vterm and vterm-toggle work well. However I prefer eshell.
-;;;; To compile libvterm, libtool is needed.
-
-;; (use-package vterm
-;;   :custom
-;;   (vterm-buffer-name-string "vterm %s")
-;;   :config
-;;   (add-hook 'vterm-mode-hook (lambda ()
-;;                                (display-line-numbers-mode -1)
-;;                                (global-hl-line-mode -1))))
-
-;; (use-package vterm-toggle
-;;   :custom
-;;   (vterm-toggle-fullscreen-p t "Open a vterm in another window.")
-;;   (vterm-toggle-scope 'project)
-;;   :bind (("C-c t" . #'vterm-toggle)))
 
 ;;;;;;;;;;;;;;;;
 ;;;; project management
@@ -923,96 +838,7 @@
 
 (use-package json-mode :defer t)
 
-(use-package emacs
-  :config
-  ;; Code folding config
-  ;; (setopt hs-show-indicators t)         ; Show collapse indicators in margin
-  ;; (setopt hs-display-lines-hidden t)    ; Show number of collapsed lines
-
-  ;; Treesitter config
-  ;; Enable tree-sitter in all available modes
-  (setq treesit-enabled-modes t)
-  ;; Amount to highlight: integer between 1-4; 4 is max highlighting
-  (setq treesit-font-lock-level 3)
-  ;; What to do if language grammar not installed: default is `ask';
-  ;; other options are `always', and `ask-dir'.
-  (setq treesit-auto-install-grammar 'ask)
-
-  :hook
-  ;; Auto parenthesis matching
-  ((prog-mode . electric-pair-mode)))
-
-;;;; I have no idea about the benefits of using treesit.
-;;;; Anyhow, If you like it, do run M-x treesit-auto-install-all
-
-;; (use-package treesit-auto
-;;   :demand t
-;;   :config
-;;   (global-treesit-auto-mode))
-
-(use-package tempel
-  ;; By default, tempel looks at the file "templates" in
-  ;; user-emacs-directory, but you can customize that with the
-  ;; tempel-path variable:
-  ;; :custom
-  ;; (tempel-path (concat user-emacs-directory "custom_template_file"))
-  :bind (("M-*" . tempel-insert)
-         ("M-+" . tempel-complete)
-         :map tempel-map
-         ("C-c RET" . tempel-done)
-         ("C-<down>" . tempel-next)
-         ("C-<up>" . tempel-previous)
-         ("M-<down>" . tempel-next)
-         ("M-<up>" . tempel-previous))
-  :init
-  ;; Make a function that adds the tempel expansion function to the
-  ;; list of completion-at-point-functions (capf).
-  (defun tempel-setup-capf ()
-    (add-hook 'completion-at-point-functions #'tempel-expand -1 'local))
-  ;; Put tempel-expand on the list whenever you start programming or
-  ;; writing prose.
-  (add-hook 'prog-mode-hook 'tempel-setup-capf)
-  (add-hook 'text-mode-hook 'tempel-setup-capf))
-
-;;;;;;;;;;;;;;;;
-;;;; programming languages
-;;;;;;;;;;;;;;;;
-
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;;;
-;;;   Org Mode critical variables
-;;;
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-;;; These variables need to be set for Org-mode's full power to be unlocked!
-;;;
-;;; You can read the documentation for any variable with `C-h v'. If you have
-;;; Consult configured (see the `base.el' file) then it should help you find
-;;; what you're looking for.
-
-;;; Phase 1 variables
-
-;;; Phase 2 variables
-
-;; Agenda variables
-(setq org-directory "~/org/") ; Non-absolute paths for agenda and
-                                        ; capture templates will look here.
-
-;;; Optional variables
-
-;; Advanced: Custom link types
-;; This example is for linking a person's 7-character ID to their page on the
-;; free genealogy website Family Search.
-(setq org-link-abbrev-alist
-      '(("family_search" . "https://www.familysearch.org/tree/person/details/%s")))
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;;;
-;;;   Phase 1: editing and exporting files
-;;;
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
+(setq org-directory "~/org/")
 (use-package org
   :hook (org-mode . visual-line-mode)  ; wrap lines at word breaks
 
@@ -1228,7 +1054,8 @@ TIMEOUT: Total duration, automatically clear when timeout (default 3s)"
 ;;;;
 
 (use-package org-pomodoro
-  :init
+  :bind ("C-c p" . org-pomodoro)
+  :config
   (setq org-pomodoro-format "💪%s")
   (setq org-pomodoro-short-break-format "👓%s")
   (setq org-pomodoro-long-break-format "💧%s")
@@ -1240,9 +1067,6 @@ TIMEOUT: Total duration, automatically clear when timeout (default 3s)"
   (setq org-pomodoro-long-break-length 20)
   (setq org-pomodoro-long-break-frequency 4)
   (setq org-clock-clocked-in-display nil) ;; display in header line; see below
-  :bind ("C-c p" . org-pomodoro)
-
-  :config
   (add-hook 'org-pomodoro-finished-hook
             (lambda ()
               (my-notifier-blink-start "Take A Rest" 0.5 5)))
@@ -1340,6 +1164,15 @@ TIMEOUT: Total duration, automatically clear when timeout (default 3s)"
           ))
   )
 
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;; Tools
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(use-package pdf-tools
+  :ensure t
+  :config
+  (pdf-tools-install)
+  (pdf-view-midnight-minor-mode)
+  (setq pdf-view-resize-factor 1.15))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;;; LLM Agents
@@ -1349,17 +1182,18 @@ TIMEOUT: Total duration, automatically clear when timeout (default 3s)"
   :bind (("C-c e" . eca-transient-menu)
          ("C-c E" . eca))
   :custom
-  ;; (eca-custom-command '("~/.emacs.d/eca/eca" "server")) ;; Optional if you download eca manually
+  ;; Optional if you download eca manually
+  ;; (eca-custom-command '((expand-file-name "~/.emacs.d/eca/eca") "server"))
   (eca-settings-tab-line t))
 
 (use-package ai-code
-  :defer t
+  ;; :commands (ai-code-menu)
   :bind ("C-c i" . ai-code-menu)
-  :config
+  :init
   (ai-code-session-attention-mode 1)
   (ai-code-set-backend 'opencode)
-  ;; Optional: use a narrower transient menu on smaller frames
-  ;; (setq ai-code-menu-layout 'two-columns)
+  (setq ai-code-opencode-program
+        (expand-file-name "~/.opencode/bin/opencode"))
   )
 
 ;; The configurations ends here.
