@@ -1191,6 +1191,11 @@ TIMEOUT: Total duration, automatically clear when timeout (default 3s)"
   :commands (ai-code-menu)
   :bind ("C-c i" . ai-code-menu)
   :config
+  ;; emacs scroll keybindings won't work in ai-code session (ghostel-mode); use followings instead:
+  ;; Ctrl-Alt-b: scroll back;
+  ;; Ctrl-Alt-f: scroll forward;
+  ;; Ctrl-g or Home: jump to first message
+  ;; Ctrl-Alt-g or End: jump to last message
   (ai-code-session-attention-mode 1)
   (ai-code-set-backend 'opencode)
   (setq ai-code-opencode-program
