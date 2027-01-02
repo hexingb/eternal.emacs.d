@@ -1167,11 +1167,12 @@ TIMEOUT: Total duration, automatically clear when timeout (default 3s)"
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;;;; Tools
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
 (use-package pdf-tools
   :ensure t
+  :hook (pdf-view-mode . pdf-view-midnight-minor-mode)
   :config
   (pdf-tools-install)
-  (pdf-view-midnight-minor-mode)
   (setq pdf-view-resize-factor 1.15))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -1187,13 +1188,13 @@ TIMEOUT: Total duration, automatically clear when timeout (default 3s)"
   (eca-settings-tab-line t))
 
 (use-package ai-code
-  ;; :commands (ai-code-menu)
+  :commands (ai-code-menu)
   :bind ("C-c i" . ai-code-menu)
-  :init
+  :config
   (ai-code-session-attention-mode 1)
   (ai-code-set-backend 'opencode)
   (setq ai-code-opencode-program
-        (expand-file-name "~/.opencode/bin/opencode"))
-  )
+        (expand-file-name "~/.opencode/bin/opencode")))
+
 
 ;; The configurations ends here.
